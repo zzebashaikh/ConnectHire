@@ -1,0 +1,4 @@
+import mongoose from 'mongoose';
+const jobSchema=new mongoose.Schema({title:{type:String,required:true,index:true},company:{type:String,required:true,index:true},description:{type:String,required:true},skillsRequired:[{type:String,index:true}],experienceRequired:{type:Number,default:0},salary:{min:Number,max:Number,currency:{type:String,default:'INR'}},location:{type:String,index:true},workMode:{type:String,enum:['Remote','Hybrid','On-site'],default:'Hybrid'},type:{type:String,enum:['Full-time','Part-time','Contract','Internship'],default:'Full-time'},recruiterId:{type:mongoose.Schema.Types.ObjectId,ref:'User',required:true,index:true},status:{type:String,enum:['active','closed','draft'],default:'active'},postedDate:{type:Date,default:Date.now,index:true}},{timestamps:true});
+jobSchema.index({title:'text',company:'text',description:'text',skillsRequired:'text',location:'text'});
+export default mongoose.model('Job',jobSchema);

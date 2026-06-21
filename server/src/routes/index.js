@@ -1,0 +1,11 @@
+import {Router} from 'express';import {register,login} from '../controllers/authController.js';import {protect,authorize} from '../middleware/auth.js';import User from '../models/User.js';import {listJobs,getJob,createJob,updateJob,deleteJob} from '../controllers/jobController.js';import {apply,listApplications,updateStatus} from '../controllers/applicationController.js';import {sendRequest,listConnections,acceptRequest} from '../controllers/connectionController.js';import {recommendations} from '../controllers/recommendationController.js';
+const router=Router();
+router.post('/auth/register',register);router.post('/auth/login',login);
+router.get('/users/profile',protect,(req,res)=>res.json(req.user));router.put('/users/profile',protect,async(req,res,next)=>{try{const blocked=['password','role','email'];blocked.forEach(x=>delete req.body[x]);res.json(await User.findByIdAndUpdate(req.user._id,req.body,{new:true,runValidators:true}))}catch(e){next(e)}});
+router.get('/users',protect,authorize('admin'),async(req,res,next)=>{try{res.json(await User.find().sort({createdAt:-1}).limit(100))}catch(e){next(e)}});
+router.route('/jobs').get(listJobs).post(protect,authorize('recruiter','admin'),createJob);router.route('/jobs/:id').get(getJob).put(protect,authorize('recruiter','admin'),updateJob).delete(protect,authorize('recruiter','admin'),deleteJob);
+router.route('/applications').post(protect,authorize('candidate'),apply).get(protect,listApplications);router.patch('/applications/:id/status',protect,authorize('recruiter','admin'),updateStatus);
+router.route('/connections').post(protect,sendRequest).get(protect,listConnections);router.patch('/connections/:id/accept',protect,acceptRequest);
+router.get('/recommendations',protect,authorize('candidate'),recommendations);
+router.get('/health',(req,res)=>res.json({status:'ok',service:'connecthire-api',time:new Date().toISOString()}));
+export default router;
